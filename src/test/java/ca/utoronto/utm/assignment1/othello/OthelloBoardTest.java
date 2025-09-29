@@ -1,5 +1,5 @@
 package ca.utoronto.utm.assignment1.othello;
-
+import static ca.utoronto.utm.assignment1.othello.OthelloBoard.setCell;
 import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.*;
@@ -184,4 +184,52 @@ public class OthelloBoardTest {
         assertEquals(7, board.getCount(OthelloBoard.P1), "counting P1");
         assertEquals(2, board.getCount(OthelloBoard.P2), "counting P2");
     }
+
+    @Test
+    public void testAlternation1() {
+        // From your setUp state, X plays (2,2) and you already assert row 2 flips.
+        // This test additionally asserts the DIAGONAL flip (3,3) -> X
+        // and that surrounding entries remain correct.
+        assertTrue(board.move(2, 2, OthelloBoard.P1));
+
+        // Diagonal down-right from (2,2): (3,3)=O bracketed by (2,2)=X and (4,4)=X → flips to X
+        assertEquals(OthelloBoard.P1, board.get(3, 3), "diagonal piece should flip to X");
+        // Anchor should remain X
+        assertEquals(OthelloBoard.P1, board.get(4, 4), "anchor remains X");
+        // Neighbor at (3,4) is still O per your expected board
+        assertEquals(OthelloBoard.P2, board.get(3, 4), "adjacent column stays O");
+    }
+
+    @Test
+    public void testAlternationInvalid() {
+        String before = board.toString();
+
+        // Out-of-bounds moves
+        assertFalse(board.move(-1, 0, OthelloBoard.P1), "negative row is invalid");
+        assertFalse(board.move(0, Othello.DIMENSION, OthelloBoard.P1), "col == dim is invalid");
+
+        // Invalid player token should be rejected and not mutate the board
+        assertFalse(board.move(2, 2, 'Z'), "invalid player token");
+
+        // Board must be unchanged after invalid attempts
+        assertEquals(before, board.toString(), "board unchanged after invalid inputs");
+    }
+
+    @Test
+    public void flipUsingMove() {
+        OthelloBoard b = new OthelloBoard(Othello.DIMENSION);
+
+        // X at (3,5) is legal: to the left there’s O at (3,4) and X at (3,3)
+        assertTrue(b.move(3, 5, OthelloBoard.P1));
+
+        // New placement
+        assertEquals(OthelloBoard.P1, b.get(3, 5));
+        // Flipped
+        assertEquals(OthelloBoard.P1, b.get(3, 4));
+        // Anchor remains X
+        assertEquals(OthelloBoard.P1, b.get(3, 3));
+    }
+
+
+
 }

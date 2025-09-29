@@ -1,6 +1,7 @@
 package ca.utoronto.utm.assignment1.othello;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -103,4 +104,23 @@ public class OthelloTest {
         assertEquals(true, o.isGameOver(), "After winner");
     }
 
+    @org.junit.jupiter.api.Test
+    public void testP1Init() {
+        Othello o = new Othello();
+        assertEquals(OthelloBoard.P1, o.getWhosTurn(), "P1 should start");
+    }
+
+    @org.junit.jupiter.api.Test
+    public void testNewTurn() {
+        Othello o = new Othello();
+        // (0,0) is illegal on the initial board
+        assertFalse(o.move(0, 0), "illegal opening move should be rejected");
+        assertEquals(OthelloBoard.P1, o.getWhosTurn(), "new turn after illegal move");
+    }
+
+    @org.junit.jupiter.api.Test
+    public void testEmptyGetCount() {
+        Othello o = new Othello();
+        assertEquals(0, o.getCount(OthelloBoard.EMPTY), "EMPTY should not be counted");
+    }
 }

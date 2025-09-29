@@ -17,9 +17,14 @@ import java.util.Random;
  *
  */
 public class Othello {
+	private OthelloBoard board;
 	public static final int DIMENSION = 8; // This is an 8x8 game
 	private char whosTurn = OthelloBoard.P1; // P1 moves first!
 	private int numMoves = 0;
+
+	public Othello(){
+		this.board = new OthelloBoard(DIMENSION);
+	}
 
 	/**
 	 * return P1,P2 or EMPTY depending on who moves next.
@@ -27,7 +32,7 @@ public class Othello {
 	 * @return P1, P2 or EMPTY
 	 */
 	public char getWhosTurn() {
-		return ' ';
+		return this.whosTurn; // starts with P1 and then each move updates
 	}
 
 	/**
@@ -40,6 +45,23 @@ public class Othello {
 	 * @return whether the move was successfully made.
 	 */
 	public boolean move(int row, int col) {
+		boolean validMove = board.move(row, col, whosTurn);
+		if (!validMove) {
+			return false; // not a valid move do not move
+		}
+		numMoves++;
+		// move made so new players turn
+		char nextTurn = OthelloBoard.otherPlayer(whosTurn);
+		char playerMove = board.hasMove(); // check which player (if any) has move
+		if (playerMove == OthelloBoard.BOTH || playerMove == nextTurn){
+			whosTurn = nextTurn; // opponent player gets next turn
+		}
+		else if (playerMove == whosTurn) {
+			whosTurn = whosTurn; // the player is stuck and will continue the game
+		}
+		else {
+			whosTurn = OthelloBoard.EMPTY; // no one has a move
+		}
 		return true;
 	}
 
@@ -49,7 +71,11 @@ public class Othello {
 	 * @return the number of tokens for player on the board
 	 */
 	public int getCount(char player) {
-		return 0;
+		// sanity check if empty board count should be 0
+		if (player != OthelloBoard.P1 && player != OthelloBoard.P2) {
+			return 0;
+		}
+		return board.getCount(player);
 	}
 
 	/**
@@ -58,7 +84,18 @@ public class Othello {
 	 * @return P1, P2 or EMPTY for no winner, or the game is not finished.
 	 */
 	public char getWinner() {
-		return OthelloBoard.EMPTY;
+		if (!isGameOver()){
+			return OthelloBoard.EMPTY; // game is over
+		}
+		int p1Count = board.getCount(OthelloBoard.P1);
+		int p2Count = board.getCount(OthelloBoard.P2);
+		if (p1Count > p2Count) {
+			return OthelloBoard.P1;
+		}
+		if (p2Count > p1Count) {
+			return OthelloBoard.P2;
+		}
+		return OthelloBoard.EMPTY; // in case of tie
 	}
 
 	/**
@@ -66,7 +103,7 @@ public class Othello {
 	 * @return whether the game is over (no player can move next)
 	 */
 	public boolean isGameOver() {
-		return true;
+		return board.hasMove() == OthelloBoard.EMPTY;
 	}
 
 	/**
@@ -74,7 +111,7 @@ public class Othello {
 	 * @return a string representation of the board.
 	 */
 	public String getBoardString() {
-		return "";
+		return board.toString();
 	}
 
 	/**

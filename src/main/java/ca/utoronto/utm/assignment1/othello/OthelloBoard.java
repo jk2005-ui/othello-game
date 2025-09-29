@@ -19,6 +19,24 @@ public class OthelloBoard {
 	private int dim = 8;
 	private char[][] board;
 
+
+	// delete
+	static void setCell(OthelloBoard b, int row, int col, char v) {
+		try {
+			var f = OthelloBoard.class.getDeclaredField("board");
+			f.setAccessible(true);
+			char[][] arr = (char[][]) f.get(b);
+			arr[row][col] = v;
+		} catch (Exception e) {
+			throw new RuntimeException(e);
+		}
+	}
+	// delete
+
+
+
+
+
 	public OthelloBoard(int dim) {
 		this.dim = dim;
 		board = new char[this.dim][this.dim];
@@ -42,6 +60,11 @@ public class OthelloBoard {
 	 * @return P2 or P1, the opposite of player
 	 */
 	public static char otherPlayer(char player) {
+		if (player == P1) {
+			return P2;
+		} else if (player == P2) {
+			return P1;
+		}
 		return EMPTY;
 	}
 
@@ -52,7 +75,10 @@ public class OthelloBoard {
 	 * @return P1,P2 or EMPTY, EMPTY is returned for an invalid (row,col)
 	 */
 	public char get(int row, int col) {
-		return EMPTY;
+		if (!validCoordinate(row,col)) {
+			return EMPTY; // ensures dimensions are within bounds if not returns empty!
+		}
+		return board[row][col]; // dimensions within bounds returns P1 or P2 depending on who is there
 	}
 
 	/**
@@ -63,7 +89,7 @@ public class OthelloBoard {
 	 *         a position on the board.
 	 */
 	private boolean validCoordinate(int row, int col) {
-		return true;
+		return row >= 0 && row < this.dim && col >= 0 && col < this.dim;
 	}
 
 	/**
@@ -85,6 +111,37 @@ public class OthelloBoard {
 	 *         alternation
 	 */
 	private char alternation(int row, int col, int drow, int dcol) {
+		// drow and dcol are moving vectors i.e., (0,1) to move right
+		// Case 1: (0, 0) can NOT be a case as it is no move
+		if (drow == 0 && dcol == 0) {
+			return EMPTY;
+		}
+		// Case 2: no valid coord as it is off the board
+		if (!validCoordinate(row,col)) {
+			return EMPTY;
+		}
+		// figure out which player is playing at row and col
+		char startingPlayer = board[row][col];
+		if (startingPlayer != P1 && startingPlayer != P2) {
+			return EMPTY; // square is empty no player so nothing to alternate
+		}
+		char secondPlayer = otherPlayer(startingPlayer); // second player
+		// step forward using the drow and dcol vector given
+		int rowUpdate = row + drow;
+		int colUpdate = col + dcol;
+		while (validCoordinate(rowUpdate, colUpdate) && get(rowUpdate, colUpdate) == startingPlayer) {
+			rowUpdate += drow;
+			colUpdate += dcol; // keep moving to correct direction to see how many of the first players
+			// tokens are there
+		}
+		// Case 1: drow and dcol reach end and fall off board
+		if (!validCoordinate(rowUpdate, colUpdate)) {
+			return EMPTY;
+		}
+		// Case 2: find opposite players token at end
+		if (get(rowUpdate, colUpdate) == secondPlayer) {
+			return secondPlayer;
+		}
 		return EMPTY;
 	}
 
@@ -104,7 +161,36 @@ public class OthelloBoard {
 	 *         board is reached before seeing a player token.
 	 */
 	private int flip(int row, int col, int drow, int dcol, char player) {
-		return -1;
+		// same as alternation, first check if drow and dcol are valid, can't have no move
+		if (drow == 0 && dcol == 0) {
+			return -1;
+		}
+		char secondPlayer = otherPlayer(player);
+		if (get(row, col) == player) {
+			return -1; // first square must NOT be player square to be flippable
+		}
+		int rowTemp = row;
+		int colTemp = col;
+		// keep parsing on row and col until we encounter opponent tokens or reach invalid coordinate
+		while (validCoordinate(rowTemp, colTemp) && get(rowTemp, colTemp) == secondPlayer) {
+			rowTemp += drow;
+			colTemp += dcol;
+		}
+		// check for cases if we ran off board or token is not players return -1
+		if (!validCoordinate(rowTemp, colTemp) || get(rowTemp, colTemp) != player) {
+			return -1;
+		}
+		// after checks we flip all pieces sandwiched between
+		int flippedCount = 0;
+		int rowFlipped = row;
+		int colFlipped = col;
+		while (rowFlipped != rowTemp || colFlipped != colTemp) {
+			board[rowFlipped][colFlipped] = player; // flipped all pieces to current player
+			flippedCount++;
+			rowFlipped += drow;
+			colFlipped += dcol;
+		}
+		return flippedCount;
 	}
 
 	/**
@@ -117,7 +203,18 @@ public class OthelloBoard {
 	 * @return P1,P2,EMPTY
 	 */
 	private char hasMove(int row, int col, int drow, int dcol) {
-		return EMPTY;
+		// case 1: (0,0) --> no move
+		if (drow == 0 && dcol == 0){
+			return EMPTY;
+		}
+		// case 2: invalid coordinate or non empty space on board
+		if (!validCoordinate(row,col) || get(row, col) != EMPTY) {
+			return EMPTY;
+		}
+		int newRow = row + drow;
+		int newCol = col + dcol;
+		// alteration and check for sandwich if valid, will return P1 or P2 if valid
+		return alternation(newRow, newCol, drow, dcol);
 	}
 
 	/**
@@ -126,8 +223,43 @@ public class OthelloBoard {
 	 *         neither do.
 	 */
 	public char hasMove() {
+		boolean p1HasMove = false;
+		boolean p2HasMove = false;
+
+		for (int row = 0; row < dim; row++) {
+			for (int col = 0; col < dim; col++) {
+				if (get(row, col) != EMPTY) {
+					continue; // we can only put pieces on empty squares
+				}
+				for (int drow = -1; drow <= 1; drow++) {
+					for (int dcol = -1; dcol <= 1; dcol++) {
+						if (drow == 0 && dcol == 0) {
+							continue; // can not have (0, 0) = no move
+						}
+						char result = hasMove(row, col, drow, dcol);
+						if (result == P1) {
+							p1HasMove = true;
+						}
+						else if (result == P2) {
+							p2HasMove = true;
+						}
+
+						if (p1HasMove && p2HasMove) {
+							return BOTH;
+						}
+					}
+				}
+			}
+		}
+		if (p1HasMove && !p2HasMove) {
+			return P1;
+		}
+		if (p2HasMove && !p1HasMove) {
+			return P2;
+		}
 		return EMPTY;
 	}
+
 
 	/**
 	 * Make a move for player at position (row,col) according to Othello rules,
@@ -142,8 +274,39 @@ public class OthelloBoard {
 	public boolean move(int row, int col, char player) {
 		// HINT: Use some of the above helper methods to get this methods
 		// job done!!
-
-		return true;
+		// Case 1: check for player existence
+		if (player != P1 && player != P2) {
+			return false;
+		}
+		// case 2: invalid coordinate or non empty space on board
+		if (!validCoordinate(row, col) || get(row, col) != EMPTY) {
+			return false;
+		}
+		int totalFlipped = 0;
+		// now check all 8 directions via vectors
+		for (int drow = -1; drow <= 1; drow++){
+			for (int dcol = -1; dcol <= 1; dcol++){
+				// direction can not be (0, 0) check
+				if (drow == 0 && dcol == 0) {
+					continue;
+				}
+				char result = hasMove(row, col, drow, dcol); // figure out which player has move
+				if (result != player){
+					continue; // if invalid direction, we skip this direction
+				}
+				int newRow = row + drow;
+				int newCol = col + dcol;
+				int flipped = flip(newRow, newCol, drow, dcol, player);
+				if (flipped > 0){
+					totalFlipped += flipped; // accumalate total flipped ONLY if positive
+				}
+			}
+		}
+		if (totalFlipped > 0){
+			board[row][col] = player; // places the new disk
+			return true;
+		}
+		return false;
 	}
 
 	/**
@@ -153,6 +316,13 @@ public class OthelloBoard {
 	 */
 	public int getCount(char player) {
 		int count = 0;
+		for (int row = 0; row < this.dim; row++) {
+			for (int col = 0; col < this.dim; col++) {
+				if (board[row][col] == player){
+					count++;
+				}
+			}
+		}
 		return count;
 	}
 
