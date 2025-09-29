@@ -22,7 +22,30 @@ package ca.utoronto.utm.assignment1.othello;
  */
 
 public class PlayerGreedy {
-	public Move getMove() {
+	private final Othello othello;
+	private final char player;
+
+    public PlayerGreedy(Othello othello, char player) {
+        this.othello = othello;
+        this.player = player;
+    }
+
+/* Compute the move that flips the most pieces of the other player
+* by simulating all possible moves
+ */
+    public Move getMove() {
+		int finalRow = -1;
+		int finalColumn = -1;
+		int finalScore = 0;
+		if (othello.getWhosTurn() != player) {
+			return new Move(-1, -1); // not the players turn so no move made
+		}
+		// now we scan all 8 vectors
+		for (int row = 0; row < Othello.DIMENSION; row++) {
+			for (int col = 0; col < Othello.DIMENSION; col++) {
+				Othello copy = new Othello(); // new copy of othello to make simulations
+			}
+		}
 		return null;
 	}
 }
