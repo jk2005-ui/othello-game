@@ -31,14 +31,18 @@ public class OthelloControllerHumanVSGreedy {
 
 		Move move = null; // currently no move
 		char whosTurn = othello.getWhosTurn();
+		if (whosTurn != OthelloBoard.P1 && whosTurn != OthelloBoard.P2) {
+			break; // no one can move
+		}
 		if (whosTurn == OthelloBoard.P1) {
-			move = player1.getMove(); // human player moves
+		move = player1.getMove(); // human player moves
 		}
 		if (whosTurn == OthelloBoard.P2) {
 			move = player2.getMove(); // greedy player moves
 		}
 		reportMove(whosTurn, move);
-		othello.move(move.getRow(), move.getCol());
+            assert move != null;
+            othello.move(move.getRow(), move.getCol());
 		}
 		reportFinal();
 	}

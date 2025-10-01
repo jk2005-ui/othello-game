@@ -22,11 +22,51 @@ public class OthelloControllerRandomVSRandom {
 	 * Probability P2 wins=.20
 	 * @param args
 	 */
-	public static void main(String[] args) {
-		
-		int p1wins = 0, p2wins = 0, numGames = 10000;
+	private static final int numGames = 10000;
 
+    private char simulateGame(){
+        Othello othello = new Othello();
+        PlayerRandom player1 = new PlayerRandom(othello, OthelloBoard.P1);
+        PlayerRandom player2 = new PlayerRandom(othello, OthelloBoard.P2);
+		while (!othello.isGameOver()){
+			Move move = null;
+			char whosTurn = othello.getWhosTurn();
+			// case 1: no ones turn, i.e., game over, exit
+			if (whosTurn != OthelloBoard.P1 && whosTurn != OthelloBoard.P2) {
+				break;
+			}
+			if (whosTurn == OthelloBoard.P1) {
+				move = player1.getMove(); // random player 1 moves
+			}
+			if (whosTurn == OthelloBoard.P2) {
+				move = player2.getMove(); // random player 2 moves
+			}
+			if (!othello.move(move.getRow(), move.getCol())) {
+				break;
+			}
+			othello.move(move.getRow(), move.getCol()); // make sure move happens on board
+		}
+		return othello.getWinner();
+	}
+
+	public void play() {
+		int p1wins = 0, p2wins = 0, ties = 0;
+		for (int i = 0; i < numGames; i++) {
+			char winner = simulateGame();
+			if (winner == OthelloBoard.P1) {
+				p1wins++;
+			} else if (winner == OthelloBoard.P2) {
+				p2wins++;
+			}
+			else{
+				ties++;
+			}
+		}
 		System.out.println("Probability P1 wins=" + (float) p1wins / numGames);
 		System.out.println("Probability P2 wins=" + (float) p2wins / numGames);
+	}
+
+	public static void main(String[] args) {
+		new OthelloControllerRandomVSRandom().play();
 	}
 }
