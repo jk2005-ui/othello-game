@@ -27,6 +27,14 @@ public class Othello {
 	}
 
 	/**
+	 * get Othello board currently simulating game on
+	 */
+	OthelloBoard getBoard() {
+		return this.board;
+	}
+
+
+	/**
 	 * return P1,P2 or EMPTY depending on who moves next.
 	 * 
 	 * @return P1, P2 or EMPTY

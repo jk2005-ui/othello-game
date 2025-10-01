@@ -19,24 +19,6 @@ public class OthelloBoard {
 	private int dim = 8;
 	private char[][] board;
 
-
-	// delete
-	static void setCell(OthelloBoard b, int row, int col, char v) {
-		try {
-			var f = OthelloBoard.class.getDeclaredField("board");
-			f.setAccessible(true);
-			char[][] arr = (char[][]) f.get(b);
-			arr[row][col] = v;
-		} catch (Exception e) {
-			throw new RuntimeException(e);
-		}
-	}
-	// delete
-
-
-
-
-
 	public OthelloBoard(int dim) {
 		this.dim = dim;
 		board = new char[this.dim][this.dim];
@@ -48,6 +30,21 @@ public class OthelloBoard {
 		int mid = this.dim / 2;
 		this.board[mid - 1][mid - 1] = this.board[mid][mid] = P1;
 		this.board[mid][mid - 1] = this.board[mid - 1][mid] = P2;
+	}
+
+	/** Copy constructor in OthelloBoard using Othelloboard
+	 * as a dimension to simulate copy of a game for supporting
+	 * classes
+	 * @param other a copy of the Othelloboard game
+	 */
+	public OthelloBoard(OthelloBoard other) {
+		this.dim = other.dim;
+		this.board = new char[this.dim][this.dim];
+		for (int r = 0; r < this.dim; r++) {
+			for (int c = 0; c < this.dim; c++) {
+				this.board[r][c] = other.board[r][c];
+			}
+		}
 	}
 
 	public int getDimension() {

@@ -25,27 +25,56 @@ public class PlayerGreedy {
 	private final Othello othello;
 	private final char player;
 
-    public PlayerGreedy(Othello othello, char player) {
+	/**
+	 * initialise playerGreedy
+	 * @param othello: the live game object
+	 * @param player: either p1 or p2
+	 */
+	public PlayerGreedy(Othello othello, char player) {
         this.othello = othello;
         this.player = player;
     }
 
-/* Compute the move that flips the most pieces of the other player
-* by simulating all possible moves
- */
+	/* Compute the move that flips the most pieces of the other player
+	* by simulating all possible moves
+	 */
     public Move getMove() {
 		int finalRow = -1;
 		int finalColumn = -1;
 		int finalScore = 0;
+		OthelloBoard original = othello.getBoard();
 		if (othello.getWhosTurn() != player) {
 			return new Move(-1, -1); // not the players turn so no move made
 		}
 		// now we scan all 8 vectors
 		for (int row = 0; row < Othello.DIMENSION; row++) {
 			for (int col = 0; col < Othello.DIMENSION; col++) {
-				Othello copy = new Othello(); // new copy of othello to make simulations
+				if (original.get(row, col) != OthelloBoard.EMPTY) {
+					continue; // ensure square to place new piece on is empty, if not continue parsing
+				}
+				// new copy of othello to make simulations and avoid touching current board
+				OthelloBoard copy = new OthelloBoard(othello.getBoard());
+				boolean validMove = copy.move(row, col, player); // simulate if a move can be made on copy board
+				if (!validMove) {
+					continue; // if not a valid move keep parsing
+				}
+				int numTokens = copy.getCount(player); // num tokens that this player has now after valid Move
+				if (numTokens > finalScore) {
+					finalScore = numTokens;
+					finalRow = row;
+					finalColumn = col; // greater than previously parsed score so keep the new "best"
+				} else if (numTokens == finalScore) {
+					if (finalRow == -1 || row < finalRow || (row == finalRow && col < finalColumn)) {
+						finalRow = row;
+						finalColumn = col; // take smallest col and replace -1 as a num row in all cases with valid move
+					}
+				}
 			}
 		}
-		return null;
+		// no legal move found
+		if (finalRow == -1) {
+			return new Move(-1, -1);
+			}
+		return new Move(finalRow, finalColumn); // return best new move found
 	}
 }

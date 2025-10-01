@@ -1,5 +1,4 @@
 package ca.utoronto.utm.assignment1.othello;
-import static ca.utoronto.utm.assignment1.othello.OthelloBoard.setCell;
 import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.*;
