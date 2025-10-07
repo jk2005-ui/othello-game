@@ -2,20 +2,45 @@ RandomVSRandom Report
 
 1) What is your conclusion, does the first or
 second player have some advantage, at least for a random strategy? 
+Looking at the results of the RandomvsRandom gameplay. P2 seems to have an
+advantage every time, consistently yielding more wins than P1. In the most
+recently run simulation, we observe that probability of P1 wins is 0.4459
+vs the probability of P2 wins is 0.5099. This means that the probability of
+a tie is 0.0442. However, this still showcases that P2 has about a 5%
+advantage.
 
 2) Watch https://www.youtube.com/watch?v=Iq9DzN6mvYA
 
 3) Briefly write your thoughts on the above video below:
+In the video above, the speaker showcases code-first easy ways to test
+results i.e., bootstrapping, shuffling, cross-validation, etc. statistical
+p-value test is used to determine if the results prove the alternate
+hypothesis or the null hypothesis. To add on, the video stresses picking
+a model that fits the data.
 
-4) H0 is 
+4) H0 is
+Under random play both players have an equal probability of winning and
+both players should have a 0.5 chance of winning, i.e., P1 = P2 = 0.5.
 
-5) Ha is 
+5) Ha is
+Both players do not have an equal chance of winning and P2 has a significant
+advantage over P2. i.e., probability of P2 > P1.
 
 6) Choose one of the following and delete the other:
-   My experimental results support H0, so they do not support Ha
    My experimental results do not support H0, so they support Ha
 
-7) As in the video, use either math or code (add a Java Class) to argue for or against H0
+7) As in the video, use either math or code (add a Java Class) to argue for
+or against H0. A java class was added to argue for Ha which showcases the
+number of games played and uses the z-score to determine whether the H0 or Ha
+is supported.
+P1 wins = 4,459, P2 wins = 5,099, thus, n = 9,558. Ties = 442 (excluded).
+probability P1 win = P1 wins / n = 0.4665
+Standard error (SE) under H0 = sqrt(0.25/n) = 0.0051143
+Now using the derived SE, Z-score testing:
+Z-score = (prob p1 wins - 0.5)/SE = −6.55
+abs(Z-score) = 6.55 > 1.96 (1.96 critical z value at 0.05)
+Considering this value is greater than 1.96 we disprove H0 and
+support Ha which is the same thing the newly created Java class does.
 
 References: 
 https://www.thoughtco.com/null-hypothesis-vs-alternative-hypothesis-3126413
