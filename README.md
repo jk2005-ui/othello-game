@@ -1,7 +1,5 @@
 # Othello Game — Java
-
-**Course:** CSC207 – Software Design  
-**Institution:** University of Toronto  
+ 
 **Project Type:** Object-Oriented Programming Assignment  
 **Technologies:** Java, Maven, JUnit
 
